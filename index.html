@@ -353,7 +353,7 @@
     <h3>🧾 اقتراح مصروف</h3>
     <p class="help">أضف مصروفاً دفعته للمجلس. سيظهر بعد موافقة المشرف عليه.</p>
     <div class="fg"><label>اسمك</label><select id="sg-by"></select></div>
-    <div class="fg"><label>الوصف</label><input type="text" id="sg-desc" maxlength="80" placeholder="مثال: شاي وسكر"></div>
+    <div class="fg"><label>الوصف (اكتب كل التفاصيل التي تريدها)</label><textarea id="sg-desc" rows="5" maxlength="2000" style="resize:vertical;min-height:110px;line-height:1.7" placeholder="مثال: شاي وسكر وكاسات للمجلس، من محل كذا، مع تفاصيل أخرى"></textarea></div>
     <div class="row2">
       <div class="fg"><label>المبلغ (ر.س)</label><input type="number" id="sg-amount" step="0.01" min="0" inputmode="decimal"></div>
       <div class="fg"><label>التاريخ</label><input type="date" id="sg-date"></div>
@@ -395,7 +395,7 @@ function isAdmin() { const c = getCfg(); return !!(c && c.token); }
 // Helpers
 // ─────────────────────────────────────────────
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtNum = (n, d=2) => Number(n).toLocaleString('ar', { minimumFractionDigits:d, maximumFractionDigits:d });
+const short = (s, n=60) => { s = String(s ?? '').trim(); return s.length > n ? s.slice(0, n) + '…' : s; }; const fmtNum = (n, d=2) => Number(n).toLocaleString('ar', { minimumFractionDigits:d, maximumFractionDigits:d });
 const fmtInt = n => Number(n).toLocaleString('ar', { maximumFractionDigits:2 });
 function fmtDate(iso) {
   if (!iso) return '—';
@@ -598,7 +598,7 @@ function renderExpenses() {
   let running = 0;
   document.getElementById('expenses-tbody').innerHTML = ordered.map(e=>{
     running += e.amount; const isIn = e.amount > 0;
-    return `<tr><td class="muted" style="font-size:12px">${fmtDate(e.date)}</td><td>${esc(e.desc)}${e.by ? `<div class="by-note">أضافه: ${esc(e.by.split(' - ')[0])}</div>` : ''}</td>
+    return `<tr><td class="muted" style="font-size:12px">${fmtDate(e.date)}</td><td style="white-space:pre-wrap;word-break:break-word;min-width:200px">${esc(e.desc)}${e.by ? `<div class="by-note">أضافه: ${esc(e.by.split(' - ')[0])}</div>` : ''}</td>
       <td>${isIn?'<span class="badge paid">وارد</span>':'<span class="badge unpaid">مصروف</span>'}</td>
       <td class="num ${isIn?'amount-in':'amount-out'}">${isIn?'+':''}${fmtNum(e.amount)}</td>
       <td><span class="running-balance">${fmtNum(running)} ر.س</span></td>
@@ -669,7 +669,7 @@ async function submitExpense() {
   if (!desc || !(raw > 0)) return toast('أدخل الوصف والمبلغ', true);
   const amount = Math.round((type === 'out' ? -raw : raw) * 100) / 100;
   try {
-    await commitChange(d => { d.expenses.push({ id:'e'+Date.now(), date, desc, amount }); }, `${type==='out'?'مصروف':'وارد'}: ${desc}`);
+    await commitChange(d => { d.expenses.push({ id:'e'+Date.now(), date, desc, amount }); }, `${type==='out'?'مصروف':'وارد'}: ${short(desc)}`);
     document.getElementById('exp-desc').value = ''; document.getElementById('exp-amount').value = '';
     toast('✓ تم الحفظ');
   } catch(e) { toast(e.message, true); }
@@ -677,8 +677,8 @@ async function submitExpense() {
 
 async function deleteExpense(id) {
   const e = DATA.expenses.find(x => x.id === id); if (!e) return;
-  if (!confirm(`حذف «${e.desc}» (${fmtNum(e.amount)} ر.س)؟`)) return;
-  try { await commitChange(d => { d.expenses = d.expenses.filter(x => x.id !== id); }, `حذف: ${e.desc}`); toast('✓ تم الحذف'); }
+  if (!confirm(`حذف «${short(e.desc)}» (${fmtNum(e.amount)} ر.س)؟`)) return;
+  try { await commitChange(d => { d.expenses = d.expenses.filter(x => x.id !== id); }, `حذف: ${short(e.desc)}`); toast('✓ تم الحذف'); }
   catch(err) { toast(err.message, true); }
 }
 
@@ -757,7 +757,7 @@ function renderPending() {
   box.innerHTML = PENDING.map(p => `
     <div class="pend-card" data-id="${esc(p.id)}">
       <div class="pend-meta">اقترحه: ${esc((p.by||'').split(' - ')[0] || '—')}${p.note ? ' · ' + esc(p.note) : ''}</div>
-      <div class="fg"><label>الوصف</label><input type="text" class="pe-desc" value="${esc(p.desc)}" maxlength="80"></div>
+      <div class="fg"><label>الوصف</label><textarea class="pe-desc" rows="4" maxlength="2000" style="resize:vertical;line-height:1.7">${esc(p.desc)}</textarea></div>
       <div class="row2">
         <div class="fg"><label>المبلغ (ر.س)</label><input type="number" class="pe-amount" step="0.01" min="0" value="${esc(p.amount)}"></div>
         <div class="fg"><label>التاريخ</label><input type="date" class="pe-date" value="${esc(p.date)}"></div>
@@ -780,7 +780,7 @@ async function approvePending(id) {
     await commitChange(d => {
       if (d.expenses.some(e => e.pid === id)) return;            // تمت إضافته سابقاً (لا تكرار)
       d.expenses.push({ id:'e'+Date.now(), pid:id, date, desc, amount: -Math.round(amount*100)/100, by: p.by || '' });
-    }, `مصروف معتمد: ${desc}`);
+    }, `مصروف معتمد: ${short(desc)}`);
   } catch (e) { return toast(e.message, true); }
   try { await inbox({ action:'remove', key:(getCfg()||{}).key, id }); } catch (e) { /* سيُتجاهل تكراره تلقائياً */ }
   PENDING = PENDING.filter(x => x.id !== id); renderPending(); toast('✓ تمت الموافقة وأُضيف للمصروفات');
