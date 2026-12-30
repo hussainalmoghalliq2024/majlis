@@ -598,7 +598,7 @@ function renderExpenses() {
   let running = 0;
   document.getElementById('expenses-tbody').innerHTML = ordered.map(e=>{
     running += e.amount; const isIn = e.amount > 0;
-    return `<tr><td class="muted" style="font-size:12px">${fmtDate(e.date)}</td><td style="white-space:pre-wrap;word-break:break-word;min-width:200px">${esc(e.desc)}${e.invoice && /^https:\/\/(drive|docs)\.google\.com\//.test(e.invoice) ? `<div class="by-note"><a href="${esc(e.invoice)}" target="_blank" rel="noopener">🧾 عرض الفاتورة</a></div>` : ''}${e.by ? `<div class="by-note">أضافه: ${esc(e.by.split(' - ')[0])}</div>` : ''}</td>
+    return `<tr><td class="muted" style="font-size:12px">${fmtDate(e.date)}</td><td style="white-space:pre-wrap;word-break:break-word;min-width:200px">${esc(e.desc)}${isAdmin() && e.invoice && /^https:\/\/(drive|docs)\.google\.com\//.test(e.invoice) ? `<div class="by-note"><a href="${esc(e.invoice)}" target="_blank" rel="noopener">🧾 عرض الفاتورة</a></div>` : ''}${e.by ? `<div class="by-note">أضافه: ${esc(e.by.split(' - ')[0])}</div>` : ''}</td>
       <td>${isIn?'<span class="badge paid">وارد</span>':'<span class="badge unpaid">مصروف</span>'}</td>
       <td class="num ${isIn?'amount-in':'amount-out'}">${isIn?'+':''}${fmtNum(e.amount)}</td>
       <td><span class="running-balance">${fmtNum(running)} ر.س</span></td>
