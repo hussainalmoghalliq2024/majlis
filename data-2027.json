@@ -23,17 +23,7 @@
    "note": ""
   }
  ],
- "expenses": [
-  {
-   "id": "e1798630621540",
-   "pid": "6640addf13",
-   "date": "2026-12-30",
-   "desc": "شراء كرتون ماء",
-   "amount": -15,
-   "by": "حسين المغلق - أبو هادي",
-   "invoice": "https://drive.google.com/file/d/1c_ByiR5lSZ5mKxw4NnFAouXGlSbbdFzA/view?usp=drivesdk"
-  }
- ],
- "updatedAt": "2026-12-30T11:37:18.864Z",
+ "expenses": [],
+ "updatedAt": "2026-12-30T11:39:24.283Z",
  "joined": {}
 }
