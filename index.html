@@ -532,18 +532,18 @@ function renderMemberSelect() {
 function showMember() {
   const name = document.getElementById('member-select').value;
   if (!name) return;
-  const pm = paidMap(); let totalPaid = 0, pending = 0, html = '';
+  const pm = paidMap(); let totalPaid = 0, pending = 0, html = ''; const nowD = new Date(), isDue = i => DATA.year < nowD.getFullYear() || (DATA.year === nowD.getFullYear() && i <= nowD.getMonth());
   for (let i = 0; i < 12; i++) {
     const key = monthKey(i), p = pm[name+'|'+key];
     if (key < startOf(name)) {
       html += `<div class="month-card" style="border-color:var(--border);opacity:.5"><div class="m-name" style="color:var(--muted)">${MONTH_NAMES[i]}</div><div class="m-amount" style="color:var(--muted)">—</div><div class="m-status" style="color:var(--muted)">قبل الانضمام</div></div>`;
       continue;
     }
-    if (p) totalPaid += p.amount; else pending++;
-    html += `<div class="month-card ${p?'paid':'unpaid'}">
+    if (p) totalPaid += p.amount; else if (isDue(i)) pending++;
+    html += `<div class="month-card ${p?'paid':(isDue(i)?'unpaid':'')}">
       <div class="m-name">${MONTH_NAMES[i]}</div>
       <div class="m-amount">${p ? fmtInt(p.amount)+' ر.س' : '—'}</div>
-      <div class="m-status">${p ? '✓ تم الدفع' : '✗ لم يتم الدفع'}</div>
+      <div class="m-status">${p ? '✓ تم الدفع' : (isDue(i) ? '✗ لم يتم الدفع' : 'لم يحن بعد')}</div>
       ${p && p.date ? `<div class="m-date">${fmtDate(p.date)}</div>` : ''}</div>`;
   }
   document.getElementById('member-banner').innerHTML = `<span>${esc(name)}</span>
