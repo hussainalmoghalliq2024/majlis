@@ -108,7 +108,7 @@
   .badge { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding:4px 10px; border-radius:20px; }
   .badge.paid { background:var(--green-bg); color:var(--green); border:1px solid var(--green); }
   .badge.unpaid { background:var(--red-bg); color:var(--red); border:1px solid var(--red); }
-  .pills { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .year-switch { display:flex; gap:6px; } .year-btn { font-size:13px; font-weight:700; padding:6px 12px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; } .year-btn.active { border-color:var(--gold-dim); background:var(--gold-glow); color:var(--gold); } .pills { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
   .pill { font-size:13px; padding:6px 14px; border-radius:20px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; }
   .pill:hover, .pill.active { border-color:var(--gold-dim); background:var(--gold-glow); color:var(--gold); }
   .amount-in { color:var(--green); font-weight:600; } .amount-out { color:var(--red); }
@@ -190,7 +190,7 @@
     </div>
   </div>
   <div class="header-actions">
-    <div class="balance-badge">
+    <div class="year-switch" id="year-switch"></div><div class="balance-badge">
       <div class="label">الرصيد المتاح</div>
       <div class="amount" id="header-balance">—</div>
     </div>
@@ -382,7 +382,7 @@ const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbxYT0EL9yj19t_1XQpqW
 const EXTRA_REQUESTERS = ['ميثم السيهاتي'];
 const MONTH_NAMES = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-let DATA = { year:2026, members:[], payments:[], expenses:[], updatedAt:null };
+const YEAR_FILES = { 2026:'data.json', 2027:'data-2027.json' }; const YEARS = Object.keys(YEAR_FILES).map(Number).sort((a,b)=>b-a); let YEAR = (() => { const y = parseInt(new URLSearchParams(location.search).get('y'), 10); return YEAR_FILES[y] ? y : YEARS[0]; })(); const filePath = () => YEAR_FILES[YEAR]; let DATA = { year:YEAR, members:[], payments:[], expenses:[], updatedAt:null };
 let busy = false;
 let monthFilter = 'all';
 
@@ -432,7 +432,7 @@ function b64decode(b64) {
 // ─────────────────────────────────────────────
 // GitHub API
 // ─────────────────────────────────────────────
-function apiUrl(cfg) { return `https://api.github.com/repos/${cfg.repo}/contents/${cfg.path}`; }
+function apiUrl(cfg) { return `https://api.github.com/repos/${cfg.repo}/contents/${filePath()}`; }
 function apiHeaders(cfg) {
   return { 'Authorization':`Bearer ${cfg.token}`, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' };
 }
@@ -488,8 +488,8 @@ async function loadData() {
   if (cfg && cfg.token) {
     try { DATA = (await ghGet(cfg)).data; return; } catch(e) { /* fall back to the public file */ }
   }
-  const r = await fetch(`${DEFAULTS.path}?t=${Date.now()}`, { cache:'no-store' });
-  if (!r.ok) throw new Error(`HTTP ${r.status}\nتأكد أن الملف ${DEFAULTS.path} موجود بجانب index.html`);
+  const r = await fetch(`${filePath()}?t=${Date.now()}`, { cache:'no-store' });
+  if (!r.ok) throw new Error(`HTTP ${r.status}\nتأكد أن الملف ${filePath()} موجود بجانب index.html`);
   DATA = await r.json();
 }
 
@@ -949,9 +949,9 @@ document.getElementById('rm-text').addEventListener('input', e => lsSet(RM_TEXT_
 // ─────────────────────────────────────────────
 // Start
 // ─────────────────────────────────────────────
-(async function start() {
+function renderYears() { document.getElementById('year-switch').innerHTML = YEARS.map(y => `<button class="year-btn ${y===YEAR?'active':''}" data-year="${y}">${y}</button>`).join(''); } document.getElementById('year-switch').addEventListener('click', async e => { const b = e.target.closest('.year-btn'); if (!b) return; const y = parseInt(b.dataset.year, 10); if (y === YEAR || busy) return; const prev = YEAR; YEAR = y; monthFilter = 'all'; try { await loadData(); renderYears(); renderAll(); } catch (err) { YEAR = prev; toast('تعذّر تحميل بيانات ' + y, true); } });(async function start() {
   try {
-    await loadData();
+    await loadData(); renderYears();
     renderAll();
     document.getElementById('loading-screen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
