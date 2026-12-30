@@ -15,17 +15,7 @@
   "علي الزين - أبو هادي"
  ],
  "payments": [],
- "expenses": [
-  {
-   "id": "e1798623910226",
-   "pid": "65d0dc4df2",
-   "date": "2026-12-30",
-   "desc": "test",
-   "amount": -155,
-   "by": "فاضل الموسوي - أبو هاشم",
-   "invoice": "https://drive.google.com/file/d/1JXTXjEArzgIb-aSDZ-nzwsu_vfAVvGj9/view?usp=drivesdk"
-  }
- ],
- "updatedAt": "2026-12-30T09:45:10.226Z",
+ "expenses": [],
+ "updatedAt": "2026-12-30T09:45:26.561Z",
  "joined": {}
 }
