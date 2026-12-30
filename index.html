@@ -853,7 +853,7 @@ function sendReminder(name) {
 async function loadPhones() {
   const c = getCfg();
   if (!SUBMIT_URL || !c || !c.key) return;
-  try { const res = await inbox({ action:'phones', key:c.key }); if (res.ok) { PHONES = res.phones || {}; renderRemind(); } } catch(e) {}
+  try { const res = await inbox({ action:'phones', key:c.key }); if (res.ok) { PHONES = res.phones || {}; const tb = document.getElementById('rm-tbody'); if (tb) tb.innerHTML = ''; renderRemind(); } } catch(e) {}
 }
 async function savePhones() {
   syncPhonesFromInputs();
