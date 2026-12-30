@@ -14,7 +14,15 @@
   "ميرزا آل إبراهيم - أبو رضا",
   "علي الزين - أبو هادي"
  ],
- "payments": [],
+ "payments": [
+  {
+   "month": "2027-01",
+   "name": "سعد العلي - أبو نايف",
+   "amount": 50,
+   "date": "2026-12-30",
+   "note": ""
+  }
+ ],
  "expenses": [
   {
    "id": "e1798630621540",
@@ -26,6 +34,6 @@
    "invoice": "https://drive.google.com/file/d/1c_ByiR5lSZ5mKxw4NnFAouXGlSbbdFzA/view?usp=drivesdk"
   }
  ],
- "updatedAt": "2026-12-30T11:37:01.540Z",
+ "updatedAt": "2026-12-30T11:37:18.864Z",
  "joined": {}
 }
