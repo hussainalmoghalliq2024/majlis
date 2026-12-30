@@ -821,7 +821,7 @@ function renderRemind() {
   syncPhonesFromInputs();
   if (!mo.options.length) {
     mo.innerHTML = MONTH_NAMES.map((n,i)=>`<option value="${monthKey(i)}">${n}</option>`).join('');
-    mo.value = monthKey(Math.min(new Date().getMonth(), 11));
+    mo.value = monthKey(new Date().getFullYear() < DATA.year ? 0 : Math.min(new Date().getMonth(), 11));
   }
   if (!tx.value) tx.value = lsGet(RM_TEXT_KEY, RM_DEFAULT);
   const key = mo.value, pm = paidMap(), sent = sentSet()[key] || [];
