@@ -798,7 +798,7 @@ async function rejectPending(id) {
 let PHONES = {};
 const RM_TEXT_KEY = 'majlis_rm_text_v1';
 const RM_SENT_KEY = 'majlis_rm_sent_v1';
-const RM_DEFAULT = 'السلام عليكم {الاسم}،\nهذه رسالة تلقائية من موقع "عزبة المجلس" هذا تذكير ودّي بسداد اشتراك مجلس الحبايب لشهر {الشهر} ({المبلغ} ر.س). جزاك الله خيراً 🌹';
+const RM_DEFAULT = 'السلام عليكم {الاسم}،\nهذه رسالة تلقائية من موقع "عزبة المجلس". هذا تذكير ودّي بسداد اشتراك مجلس الحبايب لشهر {الشهر} - ({المبلغ} ر.س). جزاك الله خيراً 🌹';
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
 
